@@ -1,0 +1,5 @@
+state.json
+last_status.json
+_slide_shot.png
+__pycache__/
+*.pyc
