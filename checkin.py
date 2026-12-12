@@ -23,6 +23,7 @@ from playwright.sync_api import sync_playwright
 
 from hjd_common import (INN, SIGN, STATE, STATUS_FILE, SHOT, UA,
                         EMOTIONS, find_chrome, launch_kwargs)
+from notify import notify
 
 TODAY = date.today().isoformat()
 
@@ -266,10 +267,18 @@ def main():
             except Exception:
                 pass
             if signed:
-                emit("success" if flag == "success" else "already",
-                     f"{detail}；回帖：{reply_msg}", reply=reply_msg)
+                final_status = "success" if flag == "success" else "already"
+                final_result = f"{detail}；回帖：{reply_msg}"
             else:
-                emit("failed", f"{detail}；回帖：{reply_msg}", reply=reply_msg)
+                final_status = "failed"
+                final_result = f"{detail}；回帖：{reply_msg}"
+            emit(final_status, final_result, reply=reply_msg)
+            # 邮件推送（可选）：主题统一以「2048」开头，未配置则自动跳过
+            subject_map = {"success": "签到成功", "already": "今日已签到", "failed": "签到失败"}
+            mail_subject = f"2048 {subject_map.get(final_status, final_status)} {TODAY}"
+            mail_body = (f"2048 论坛签到状态推送\n\n时间：{datetime.now():%Y-%m-%d %H:%M:%S}\n"
+                         f"状态：{final_status}\n详情：{detail}\n回帖：{reply_msg}\n")
+            log("邮件通知：" + notify(mail_subject, mail_body))
             browser.close()
         except Exception as e:
             emit("failed", f"运行异常: {type(e).__name__}: {e}")

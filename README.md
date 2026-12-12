@@ -11,7 +11,9 @@
 1. **回帖**：在「赚米专区」最新主题下回复一句 `感谢大佬无私分享_<当天日期>`，并勾选「回帖仅楼主可见」保护隐私。日期每天自动变化，避免被判重复灌水。
 2. **签到**：打开签到页，随机选一个心情，遇到腾讯云滑块时自动识别缺口并模拟拖动，最后提交签到。已签到则跳过，不重复提交。
 
-脚本最后会输出一行 `CHECKIN_RESULT:{...}` 的 JSON，包含 `status`（`success` / `already` / `failed`）、时间和详情，方便你接邮件、微信等通知。运行结果也会写入 `last_status.json`。
+脚本最后会输出一行 `CHECKIN_RESULT:{...}` 的 JSON，包含 `status`（`success` / `already` / `failed`）、时间和详情。运行结果也会写入 `last_status.json`。
+
+**邮件通知（可选）**：签到后自动发邮件告诉你成功还是失败，主题统一以「2048」开头（`2048 签到成功 <日期>` / `2048 今日已签到 <日期>` / `2048 签到失败 <日期>`）。无需任何 AI 平台或连接器，填自己的邮箱即可，见下方「邮件通知设置」。
 
 ## 重要说明（先看这里）
 
@@ -35,7 +37,7 @@
 
 > 第 2 步只需做一次。以后登录态失效（脚本提示未登录）时，重新跑一次 `login_once.bat` 即可。
 
-## 二、安装（macOS / Linux / 喜欢命令行）
+## 三、安装（macOS / Linux / 喜欢命令行）
 
 ```bash
 # 1. 安装依赖
@@ -49,7 +51,7 @@ python login_once.py
 python checkin.py
 ```
 
-## 三、定时自动运行（可选）
+## 四、定时自动运行（可选）
 
 不想每天手动双击，可以设成定时任务。
 
@@ -61,7 +63,27 @@ python checkin.py
 0 8 * * * cd /path/to/hjd2048-checkin && python checkin.py >> run.log 2>&1
 ```
 
-## 四、常见问题
+## 五、邮件通知设置（可选）
+
+不配也能用，只是没有邮件提醒。要开启：
+
+1. 把 `notify_config.example.json` 复制一份，改名为 `notify_config.json`
+2. 用文本编辑器打开，把 `enabled` 改成 `true`，填入你的邮箱信息：
+
+| 字段 | 说明 |
+|---|---|
+| `host` | SMTP 服务器，如 QQ 邮箱 `smtp.qq.com`、163 `smtp.163.com`、Gmail `smtp.gmail.com` |
+| `port` | 一般 `465`（SSL）；Gmail 用 `587` |
+| `ssl` | port 为 465 时填 `true`，587 时填 `false` |
+| `user` | 发件邮箱地址 |
+| `password` | **邮箱授权码，不是登录密码**（QQ 邮箱在设置→账户→POP3/SMTP 服务里开启后获取） |
+| `to` | 收件邮箱，可与 `user` 相同 |
+
+3. 保存后再运行 `checkin.py` 就会发信。测试发信：`python notify.py`
+
+> `notify_config.json` 含你的邮箱授权码，是私密信息。已在 `.gitignore` 中忽略，**千万不要上传到 GitHub 或发给别人**。
+
+## 六、常见问题
 
 | 现象 | 原因 / 处理 |
 |---|---|
@@ -72,16 +94,19 @@ python checkin.py
 | POST 页报 `ERR_ABORTED` | 已内置 3 次重试自动处理 |
 | `python` 不是内部命令 | 装 Python 时没勾 “Add Python to PATH”，重装并勾选 |
 
-## 五、文件结构
+## 七、文件结构
 
 | 文件 | 作用 |
 |---|---|
 | `hjd_common.py` | 公共配置：站点地址、UA、浏览器自动探测 |
 | `login_once.py` | 一次性手动登录，保存 `state.json` |
 | `checkin.py` | 自动回帖 + 签到主脚本 |
+| `notify.py` | 邮件通知模块（可选，无需连接器） |
+| `notify_config.example.json` | 邮箱配置模板，复制为 `notify_config.json` 填写 |
 | `requirements.txt` | Python 依赖清单 |
 | `install.bat` / `login_once.bat` / `checkin.bat` | Windows 一键脚本 |
 | `state.json` | 运行后生成，**你的私密登录态，切勿外传** |
+| `notify_config.json` | 运行后生成，**你的邮箱授权码，切勿外传** |
 | `last_status.json` | 最近一次运行结果 |
 
 ## 免责声明

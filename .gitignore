@@ -1,5 +1,6 @@
 state.json
 last_status.json
 _slide_shot.png
+notify_config.json
 __pycache__/
 *.pyc

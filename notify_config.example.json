@@ -1,0 +1,12 @@
+{
+  "_说明": "复制本文件为 notify_config.json 后填写。不想发邮件就把 enabled 设为 false。本文件含私密凭据，切勿上传。",
+  "smtp": {
+    "enabled": false,
+    "host": "smtp.qq.com",
+    "port": 465,
+    "ssl": true,
+    "user": "你的邮箱@qq.com",
+    "password": "邮箱授权码(不是登录密码)",
+    "to": "收件邮箱@qq.com"
+  }
+}
