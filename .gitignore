@@ -1,5 +1,9 @@
 state.json
+account.json
 last_status.json
+daily_replies.json
+all_replied_tids.json
+checkin_cron.log
 _slide_shot.png
 notify_config.json
 __pycache__/

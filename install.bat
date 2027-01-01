@@ -30,5 +30,5 @@ python -m playwright install chromium
 
 echo [3/3] 完成！
 echo.
-echo 下一步：运行 login_once.bat 手动登录一次，再运行 checkin.bat 签到。
+echo 下一步：双击 setup.bat，输入账号密码完成一次登录；之后每天运行 checkin.bat 签到。
 pause

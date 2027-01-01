@@ -1,0 +1,8 @@
+{
+  "_说明": "把本文件复制为 account.json 后填写论坛账号密码；account.json 含私密凭据，已在 .gitignore 中忽略，切勿上传或发给别人。",
+  "username": "你的论坛用户名",
+  "password": "你的论坛密码",
+  "question": 0,
+  "answer": "",
+  "cktime": 31536000
+}
