@@ -7,7 +7,7 @@
 之后 checkin.py 直接复用这份登录态，无需再输入账号密码。
 
 用法：python login_once.py
-署名：使用 Hy4 flash 模型制作
+署名：使用 Tencent Hunyuan Hy 制作
 """
 import json
 import sys
