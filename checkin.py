@@ -37,8 +37,17 @@ _ERR_KEYWORDS = [
 ]
 
 
+LOG_CB = None
+
+
 def log(msg):
-    print(f"[{datetime.now():%H:%M:%S}] {msg}", flush=True)
+    line = f"[{datetime.now():%H:%M:%S}] {msg}"
+    print(line, flush=True)
+    if LOG_CB is not None:
+        try:
+            LOG_CB(line)
+        except Exception:
+            pass
 
 
 def _subject_for(status):
@@ -327,15 +336,16 @@ def _ensure_login(pg):
     return False
 
 
-def main():
+def run_checkin():
+    """执行一次完整签到流程，返回结果状态字符串。"""
     if not STATE.exists():
-        emit("failed", "未找到登录态 state.json，请先运行 setup.bat 输入账号密码登录")
-        sys.exit(1)
+        emit("failed", "未找到登录态 state.json，请先运行 2048一键签到.exe 输入账号密码登录")
+        return "failed"
     if _all_done_today():
         emit("already", "当天已完成签到前置回帖和签到，跳过重复执行",
              reply="当天已完成 1 条前置回帖和签到")
         log("当天回帖和签到均已完成，跳过")
-        return
+        return "already"
     with sync_playwright() as p:
         browser = p.chromium.launch(**launch_kwargs(headless=True))
         ctx = browser.new_context(storage_state=str(STATE),
@@ -365,16 +375,18 @@ def main():
             final_status = ("success" if flag == "success" else "already") if signed else "failed"
             final_result = f"{detail}；回帖：{reply_msg}"
             emit(final_status, final_result, reply=reply_msg)
-            subject_map = {"success": "签到成功", "already": "今日已签到", "failed": "签到失败"}
-            mail_subject = f"2048 {subject_map.get(final_status, final_status)} {TODAY}"
-            mail_body = (f"2048 论坛签到状态推送\n\n时间：{datetime.now():%Y-%m-%d %H:%M:%S}\n"
-                         f"状态：{final_status}\n详情：{detail}\n回帖：{reply_msg}\n")
-            log("邮件通知：" + notify(mail_subject, mail_body))
             browser.close()
+            return final_status
         except Exception as e:
             emit("failed", f"运行异常: {type(e).__name__}: {e}")
             browser.close()
-            sys.exit(1)
+            return "failed"
+
+
+def main():
+    status = run_checkin()
+    if status == "failed":
+        sys.exit(1)
 
 
 if __name__ == "__main__":

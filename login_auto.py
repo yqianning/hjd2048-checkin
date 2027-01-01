@@ -122,7 +122,8 @@ def submit_and_pass(pg, acc, log_cb=log):
     return is_logged(pg)
 
 
-def do_login(acc, manual=False, dry_run=False, max_try=4):
+def do_login(acc, manual=False, dry_run=False, max_try=4, log_cb=None):
+    out = log_cb or log
     with sync_playwright() as p:
         browser = p.chromium.launch(**launch_kwargs(headless=not manual))
         ctx = browser.new_context(viewport={"width": 1366, "height": 1000}, user_agent=UA)
@@ -131,16 +132,16 @@ def do_login(acc, manual=False, dry_run=False, max_try=4):
         try:
             pg.goto(LOGIN, wait_until="domcontentloaded", timeout=45000)
             if is_logged(pg):
-                log("[登录] 已是登录态，直接保存 state.json")
+                out("[登录] 已是登录态，直接保存 state.json")
                 ctx.storage_state(path=str(STATE))
                 return True
             if dry_run:
                 ok = fill_form(pg, acc)
-                log(f"[检查] 表单定位与填充: {'成功' if ok else '失败'}（未提交登录）")
+                out(f"[检查] 表单定位与填充: {'成功' if ok else '失败'}（未提交登录）")
                 return ok
             if manual:
                 fill_form(pg, acc)
-                log("[登录] 浏览器已打开并预填账号密码，请手动完成人机验证并点登录（最长等待 3 分钟）...")
+                out("[登录] 浏览器已打开并预填账号密码，请手动完成人机验证并点登录（最长等待 3 分钟）...")
                 deadline = time.time() + 180
                 while time.time() < deadline:
                     if is_logged(pg):
@@ -150,24 +151,23 @@ def do_login(acc, manual=False, dry_run=False, max_try=4):
             else:
                 ok = False
                 for attempt in range(1, max_try + 1):
-                    log(f"[登录] 自动尝试 {attempt}/{max_try} ...")
+                    out(f"[登录] 自动尝试 {attempt}/{max_try} ...")
                     try:
                         pg.goto(LOGIN, wait_until="domcontentloaded", timeout=45000)
                         if is_logged(pg):
                             ok = True
                             break
-                        if submit_and_pass(pg, acc):
+                        if submit_and_pass(pg, acc, out):
                             ok = True
                             break
                     except Exception as e:
-                        log(f"  异常 {type(e).__name__}: {str(e)[:100]}")
+                        out(f"  异常 {type(e).__name__}: {str(e)[:100]}")
                     time.sleep(1.5)
             if ok:
                 ctx.storage_state(path=str(STATE))
-                log(f"[登录] 成功，登录态已保存：{STATE}")
+                out(f"[登录] 成功，登录态已保存：{STATE}")
                 return True
-            log("[登录] 自动验证未通过。请运行 login_auto.py --manual（浏览器预填账号密码，手点一次验证），"
-                "或运行 login_once.py 手动登录。")
+            out("[登录] 自动验证未通过，将打开浏览器并预填账号密码，请手动点一次验证。")
             return False
         finally:
             try:
